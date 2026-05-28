@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUDIO SWIFT | אפיון מותג</title>
+    <style>
+        @font-face {
+            font-family: 'Birzia';
+            src: url('Birzia-Regular.otf') format('opentype');
+            font-weight: normal;
+        }
+        @font-face {
+            font-family: 'Birzia';
+            src: url('Birzia-Medium.otf') format('opentype');
+            font-weight: 500;
+        }
+
+        :root {
+            --brand-blue: #2b4a8e;
+            --brand-pink: #d54b87;
+            --brand-peach: #ea8e86;
+            --brand-purple: #755589;
+            --gold: #d4af37;
+            --bg-soft: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --error: #e11d48;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            cursor: none; 
+        }
+
+        body {
+            font-family: 'Birzia', system-ui, sans-serif;
+            /* רקע עמוק ויוקרתי יותר עם תנועה רכה */
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 25%, #fce7f3 75%, #f0f4f8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease-in-out infinite;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #cursor-outline {
+            width: 35px; height: 35px;
+            border: 1.5px solid var(--brand-pink);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out, border-color 0.3s;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px rgba(213, 75, 135, 0.3);
+        }
+        #cursor-dot {
+            width: 5px; height: 5px;
+            background: var(--brand-blue);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+        }
+
+        .main-card {
+            /* זכוכית יוקרתית משודרגת */
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 32px;
+            padding: 60px 55px;
+            width: 100%;
+            max-width: 740px;
+            box-shadow: 0 30px 60px -12px rgba(43, 74, 142, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+            position: relative;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: all 0.4s ease;
+        }
+        .main-card::-webkit-scrollbar { width: 6px; }
+        .main-card::-webkit-scrollbar-track { background: transparent; }
+        .main-card::-webkit-scrollbar-thumb { background: rgba(203, 213, 225, 0.8); border-radius: 10px; }
+        .main-card::-webkit-scrollbar-thumb:hover { background: var(--brand-peach); }
+
+        .logo { max-width: 190px; margin-bottom: 40px; transition: transform 0.3s ease; }
+        .logo:hover { transform: scale(1.02); }
+
+        .progress-bar-wrap {
+            width: 100%; height: 6px;
+            background: rgba(226, 232, 240, 0.8);
+            border-radius: 10px;
+            margin-bottom: 45px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(to left, var(--brand-blue), var(--brand-pink));
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(213, 75, 135, 0.5); /* הילה זוהרת להתקדמות */
+        }
+
+        .screen { display: none; animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .screen.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2.4em; color: var(--brand-blue); margin-bottom: 18px; font-weight: 500; letter-spacing: -0.5px; text-shadow: 0 2px 4px rgba(43, 74, 142, 0.05); }
+        .subtitle { font-size: 1.15em; color: var(--text-muted); margin-bottom: 45px; line-height: 1.7; font-weight: 400; }
+        
+        .badge {
+            display: inline-block; font-size: 0.85em; letter-spacing: 1.5px; color: var(--brand-pink);
+            border: 1px solid rgba(213, 75, 135, 0.3); padding: 7px 18px; border-radius: 30px;
+            margin-bottom: 25px; background: linear-gradient(135deg, rgba(213, 75, 135, 0.08), rgba(234, 142, 134, 0.08)); 
+            font-weight: 500; box-shadow: 0 4px 10px rgba(213, 75, 135, 0.05);
+        }
+
+        .form-group { text-align: right; margin-bottom: 35px; position: relative; }
+        label { display: block; margin-bottom: 12px; font-weight: 500; color: var(--brand-blue); font-size: 1.1em; }
+        
+        input, textarea {
+            width: 100%; padding: 18px 24px;
+            border-radius: 16px; border: 1.5px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.95); color: var(--text-dark);
+            font-family: 'Birzia', sans-serif; font-size: 1.1em;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02) inset;
+        }
+        input:focus, textarea:focus {
+            outline: none; border-color: var(--brand-pink);
+            background: #ffffff; 
+            box-shadow: 0 0 0 5px rgba(213, 75, 135, 0.12), 0 5px 15px rgba(0,0,0,0.03);
+            transform: translateY(-2px);
+        }
+        textarea { resize: vertical; min-height: 130px; }
+        .required-star { color: var(--brand-pink); margin-right: 4px; }
+        .error-hint { color: var(--error); font-size: 0.9em; margin-top: 8px; display: none; font-weight: 500; }
+
+        .chip-wrap { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 25px; justify-content: right; }
+        .chip {
+            padding: 12px 26px; border: 1.5px solid #e2e8f0; border-radius: 50px;
+            background: #ffffff; color: var(--text-muted); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Birzia', sans-serif; font-size: 1.05em; cursor: none;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.02);
+        }
+        .chip:hover { 
+            border-color: var(--brand-peach); color: var(--brand-pink); 
+            transform: translateY(-3px); 
+            box-shadow: 0 6px 12px rgba(234, 142, 134, 0.15); 
+        }
+        .chip.active {
+            border-color: var(--brand-pink); 
+            background: linear-gradient(135deg, rgba(213, 75, 135, 0.08), rgba(213, 75, 135, 0.02));
+            color: var(--brand-pink); font-weight: 500;
+            box-shadow: 0 0 0 3px rgba(213, 75, 135, 0.15);
+        }
+
+        .btn-row { display: flex; gap: 18px; margin-top: 50px; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-purple) 100%); 
+            color: white; border: none; cursor: none;
+            padding: 18px 45px; border-radius: 16px; font-size: 1.2em;
+            font-weight: 500; flex: 2; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px -8px rgba(117, 85, 137, 0.6);
+        }
+        .btn-primary:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 18px 30px -8px rgba(117, 85, 137, 0.8);
+            background: linear-gradient(135deg, #3a5ca8 0%, #8c67a3 100%);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.7); border: 1.5px solid #cbd5e1; color: var(--text-muted);
+            padding: 18px 35px; border-radius: 16px; flex: 1; transition: 0.4s; cursor: none;
+        }
+        .btn-secondary:hover { 
+            border-color: var(--text-dark); color: var(--text-dark); background: #ffffff; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .summary-box {
+            background: rgba(255,255,255,0.7); border: 1px solid #e2e8f0; border-radius: 24px;
+            padding: 35px; text-align: right; max-height: 420px; overflow-y: auto; margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .summary-item { margin-bottom: 22px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); padding-bottom: 18px; }
+        .summary-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .summary-item strong { color: var(--brand-pink); display: block; font-size: 1em; margin-bottom: 8px; font-weight: 500; }
+
+        .portfolio-btn {
+            display: inline-block; 
+            background: linear-gradient(135deg, var(--brand-peach), var(--brand-pink)); 
+            color: white; padding: 18px 45px; border-radius: 50px; text-decoration: none; cursor: none;
+            font-weight: 500; font-size: 1.1em; margin-top: 30px; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 12px 25px -10px rgba(213, 75, 135, 0.6);
+        }
+        .portfolio-btn:hover { 
+            transform: translateY(-4px) scale(1.02); 
+            box-shadow: 0 18px 35px -10px rgba(213, 75, 135, 0.8); 
+        }
+
+        footer { margin-top: 55px; border-top: 1px solid rgba(226, 232, 240, 0.6); padding-top: 35px; color: var(--text-muted); font-size: 0.95em; line-height: 1.7; }
+        footer strong { color: var(--brand-blue); font-weight: 500; }
+
+        .loader { width: 50px; height: 50px; border: 4px solid rgba(213, 75, 135, 0.15); border-top-color: var(--brand-pink); border-radius: 50%; animation: spin 1s infinite linear; margin: 30px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            .main-card { padding: 40px 25px; border-radius: 0; min-height: 100vh; background: #ffffff; backdrop-filter: none; border: none; box-shadow: none; }
+            body { padding: 0; background: #ffffff; }
+            * { cursor: auto !important; }
+            #cursor-outline, #cursor-dot { display: none; }
+            .btn-row { flex-direction: column-reverse; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-outline"></div>
+    <div id="cursor-dot"></div>
+
+    <div class="main-card">
+        <img class="logo" src="יפההה.png" alt="STUDIO SWIFT" onerror="this.style.display='none'">
+
+        <div class="progress-bar-wrap" id="prog-wrap">
+            <div class="progress-fill" id="p-fill"></div>
+        </div>
+
+        <div class="screen active" id="s1">
+            <div class="badge">אפיון מותג יוקרתי</div>
+            <h1>STUDIO SWIFT</h1>
+            <p class="subtitle">היי, אני מירי מ-STUDIO SWIFT.<br>השאלון הבא נועד לעזור לנו לאפיין ולדייק את המותג שלך בצורה מקצועית ומושלמת.</p>
+            <button class="btn-primary" style="width: 100%;" onclick="next(2)">להתחלת השאלון</button>
+        </div>
+
+        <div class="screen" id="s2">
+            <h1>רגע לפני שמתחילות</h1>
+            <p class="subtitle">אנא הקדישי מספר דקות למילוי השאלון. פירוט בתשובות יעזור לנו להגיע לתוצאה מותאמת וטובה יותר עבור העסק שלך.</p>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(1)">חזרה</button>
+                <button class="btn-primary" onclick="next(3)">להמשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s3">
+            <h1>פרטים אישיים</h1>
+            <div class="form-group">
+                <label>שם מלא <span class="required-star">*</span></label>
+                <input type="text" id="fullName" placeholder="שם מלא">
+                <div id="e-name" class="error-hint">נא למלא שם מלא</div>
+            </div>
+            <div class="form-group">
+                <label>אימייל <span class="required-star">*</span></label>
+                <input type="email" id="email" placeholder="כתובת אימייל ליצירת קשר">
+                <div id="e-email" class="error-hint">נא להזין אימייל תקין</div>
+            </div>
+            <div class="form-group">
+                <label>מה העסק שלך עושה?</label>
+                <textarea id="biz" placeholder="תיאור קצר של העסק..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(2)">חזרה</button>
+                <button class="btn-primary" onclick="validateStep3()">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s4">
+            <h1>עלייך ועל הגישה שלך</h1>
+            <p class="subtitle">ספרי על עצמך ועל הגישה המקצועית שלך.</p>
+            <div class="form-group">
+                <textarea id="about" placeholder="הרקע שלך, הגישה לעבודה..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(3)">חזרה</button>
+                <button class="btn-primary" onclick="next(5)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s5">
+            <h1>ניסיון מקצועי</h1>
+            <p class="subtitle">כמה זמן את פועלת בתחום?</p>
+            <div class="chip-wrap">
+                <button class="chip" data-group="exp" onclick="toggleChip(this, 'exp', 1)">פחות משנה</button>
+                <button class="chip" data-group="exp" onclick="toggleChip(this, 'exp', 1)">1–3 שנים</button>
+                <button class="chip" data-group="exp" onclick="toggleChip(this, 'exp', 1)">3–5 שנים</button>
+                <button class="chip" data-group="exp" onclick="toggleChip(this, 'exp', 1)">5–10 שנים</button>
+                <button class="chip" data-group="exp" onclick="toggleChip(this, 'exp', 1)">מעל 10 שנים</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(4)">חזרה</button>
+                <button class="btn-primary" onclick="next(6)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s6">
+            <h1>הרקע להקמת העסק</h1>
+            <p class="subtitle">מה הביא אותך להקים את העסק?</p>
+            <div class="form-group">
+                <textarea id="story" placeholder="הסיבה המרכזית לפתיחת העסק..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(5)">חזרה</button>
+                <button class="btn-primary" onclick="next(7)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s7">
+            <h1>ערכי המותג</h1>
+            <p class="subtitle">בחרי עד 4 ערכים שמייצגים את המותג שלך:</p>
+            <div class="chip-wrap">
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">אמינות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">מקצועיות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">יצירתיות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">חדשנות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">יחס אישי</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">פשטות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">יוקרה</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">איכות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">קהילתיות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">שקיפות</button>
+                <button class="chip" data-group="vals" onclick="toggleChip(this, 'vals', 4)">מהירות</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(6)">חזרה</button>
+                <button class="btn-primary" onclick="next(8)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s8">
+            <h1>קהל היעד</h1>
+            <p class="subtitle">תארי את הלקוחה האידיאלית שלך (גיל, תחומי עניין, צרכים).</p>
+            <div class="form-group">
+                <textarea id="client" placeholder="פירוט על קהל היעד..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(7)">חזרה</button>
+                <button class="btn-primary" onclick="next(9)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s9">
+            <h1>תחושת הלקוחה</h1>
+            <p class="subtitle">איזו תחושה הלקוחה צריכה לקבל במפגש עם המותג?</p>
+            <div class="form-group">
+                <input type="text" id="feel" placeholder="ביטחון, רוגע, התלהבות...">
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(8)">חזרה</button>
+                <button class="btn-primary" onclick="next(10)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s10">
+            <h1>המותג כפרסונה</h1>
+            <p class="subtitle">אם המותג שלך היה אדם, כיצד היית מתארת אותו?</p>
+            <div class="form-group">
+                <textarea id="person" placeholder="סגנון דיבור, הופעה, מאפיינים..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(9)">חזרה</button>
+                <button class="btn-primary" onclick="next(11)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s11">
+            <h1>טון הדיבור</h1>
+            <p class="subtitle">באיזה סגנון המותג פונה ללקוחותיו? (בחרי עד 3)</p>
+            <div class="chip-wrap">
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">רשמי ומקצועי</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">אישי ובגובה העיניים</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">קליל והומוריסטי</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">מניע לפעולה</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">סמכותי</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">אלגנטי</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">אנרגטי</button>
+                <button class="chip" data-group="tov" onclick="toggleChip(this, 'tov', 3)">ענייני וישיר</button>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+                <label>סגנון נוסף (אופציונלי)</label>
+                <input type="text" id="tovx" placeholder="הוסיפי סגנון משלך...">
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(10)">חזרה</button>
+                <button class="btn-primary" onclick="next(12)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s12">
+            <h1>זהות המותג</h1>
+            <p class="subtitle">צייני שלוש מילים שמגדירות את המותג.</p>
+            <div class="form-group"><input type="text" id="w1" placeholder="מילה 1"></div>
+            <div class="form-group"><input type="text" id="w2" placeholder="מילה 2"></div>
+            <div class="form-group"><input type="text" id="w3" placeholder="מילה 3"></div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(11)">חזרה</button>
+                <button class="btn-primary" onclick="next(13)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s13">
+            <h1>מטרת המיתוג</h1>
+            <p class="subtitle">מה המטרה העיקרית שתרצי להשיג באמצעות המיתוג החדש?</p>
+            <div class="form-group">
+                <textarea id="goal" placeholder="מטרות, יעדים..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(12)">חזרה</button>
+                <button class="btn-primary" onclick="next(14)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s14">
+            <h1>סגנון עיצובי וצבעים</h1>
+            <p class="subtitle">האם יש סגנונות או צבעים מועדפים, או כאלו שתרצי להימנע מהם?</p>
+            <div class="form-group">
+                <textarea id="style" placeholder="העדפות צבע, דוגמאות למותגים שאהבת..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(13)">חזרה</button>
+                <button class="btn-primary" onclick="next(15)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s15">
+            <h1>סביבת השוק</h1>
+            <div class="form-group">
+                <label>מי המתחרים או הקולגות הבולטים בתחום שלך?</label>
+                <textarea id="comps" placeholder="שמות, קישורים..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>מה הייחודיות של העסק שלך לעומתם?</label>
+                <textarea id="uniq" placeholder="היתרון היחסי שלך..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(14)">חזרה</button>
+                <button class="btn-primary" onclick="next(16)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s16">
+            <h1>המענה ללקוח</h1>
+            <p class="subtitle">מה הבעיה או הצורך המרכזי שהעסק שלך פותר עבור הלקוחות?</p>
+            <div class="form-group">
+                <textarea id="pain" placeholder="הצורך שלשמו הלקוחה מגיעה אלייך..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(15)">חזרה</button>
+                <button class="btn-primary" onclick="next(17)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s17">
+            <h1>פרויקט בולט</h1>
+            <p class="subtitle">צייני הישג מקצועי או פרויקט שאת גאה בו במיוחד.</p>
+            <div class="form-group">
+                <textarea id="proud" placeholder="פרויקט מוצלח, הישג משמעותי..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(16)">חזרה</button>
+                <button class="btn-primary" onclick="next(18)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s18">
+            <h1>אתגרים</h1>
+            <p class="subtitle">האם יש לך חששות או אתגרים כלשהם לקראת תהליך המיתוג?</p>
+            <div class="form-group">
+                <textarea id="fear" placeholder="דברים שחשוב שניקח בחשבון..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(17)">חזרה</button>
+                <button class="btn-primary" onclick="next(19)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s19">
+            <h1>איפה את פעילה?</h1>
+            <p class="subtitle">באילו פלטפורמות המותג נמצא כיום, או מתכנן להיות?</p>
+            <div class="form-group">
+                <textarea id="plats" placeholder="לדוגמה: אתר אינטרנט, אינסטגרם, ניוזלטר, חנות פיזית..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(18)">חזרה</button>
+                <button class="btn-primary" onclick="next(20)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s20">
+            <h1>לוחות זמנים</h1>
+            <p class="subtitle">מתי תרצי לראות את הפרויקט מוכן?</p>
+            <label style="margin-top:20px;">טיימליין</label>
+            <div class="chip-wrap">
+                <button class="chip" data-group="tline" onclick="toggleChip(this, 'tline', 1)">בהקדם האפשרי</button>
+                <button class="chip" data-group="tline" onclick="toggleChip(this, 'tline', 1)">תוך חודש</button>
+                <button class="chip" data-group="tline" onclick="toggleChip(this, 'tline', 1)">1–3 חודשים</button>
+                <button class="chip" data-group="tline" onclick="toggleChip(this, 'tline', 1)">ללא הגבלת זמן דחופה</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(19)">חזרה</button>
+                <button class="btn-primary" onclick="next(21)">המשך</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s21">
+            <h1>הערות נוספות</h1>
+            <p class="subtitle">האם תרצי להוסיף פרטים, בקשות מיוחדות או מידע נוסף שלא הופיע בשאלון?</p>
+            <div class="form-group">
+                <textarea id="more" placeholder="ניתן לכתוב כאן כל פרט נוסף..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(20)">חזרה</button>
+                <button class="btn-primary" onclick="next(22)">לסיכום</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s22">
+            <h1>סיכום השאלון</h1>
+            <p class="subtitle">אנא עברי על הפרטים לפני שליחתם.</p>
+            <div class="summary-box" id="summary-content"></div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="next(21)">חזרה ותיקון</button>
+                <button class="btn-primary" onclick="sendData()">שליחת הנתונים</button>
+            </div>
+        </div>
+
+        <div class="screen" id="s-load">
+            <div class="loader"></div>
+            <h1>שולחת את הנתונים...</h1>
+        </div>
+
+        <div class="screen" id="s-final">
+            <div style="font-size: 65px; margin-bottom: 25px; color: var(--brand-pink); text-shadow: 0 4px 15px rgba(213, 75, 135, 0.2);">✧</div>
+            <h1>תודה רבה</h1>
+            <p class="subtitle">השאלון נשלח בהצלחה!<br>אעבור על הפרטים ואחזור אלייך בהקדם.</p>
+            <a href="https://www.youtube.com/watch?v=zpo1tHXi6ZM" target="_blank" class="portfolio-btn">לתיק העבודות שלי</a>
+            <footer>
+                כל הזכויות שמורות<br>
+                <strong>מירי STUDIO SWIFT</strong><br>
+                SWIFT84529@GMAIL.COM
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const outline = document.getElementById('cursor-outline');
+        const dot = document.getElementById('cursor-dot');
+        
+        document.addEventListener('mousemove', (e) => {
+            outline.style.left = e.clientX + 'px';
+            outline.style.top = e.clientY + 'px';
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+
+        // אפקט מעבר עכבר על אלמנטים לחיצים
+        document.querySelectorAll('button, a, input, textarea, .chip').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                outline.style.transform = 'translate(-50%, -50%) scale(1.3)';
+                outline.style.borderColor = 'var(--brand-peach)';
+            });
+            el.addEventListener('mouseleave', () => {
+                outline.style.transform = 'translate(-50%, -50%) scale(1)';
+                outline.style.borderColor = 'var(--brand-pink)';
+            });
+        });
+
+        let currentS = 1;
+        const total = 22;
+
+        function toggleChip(btn, group, max) {
+            if(max === 1) {
+                if(btn.classList.contains('active')) {
+                    btn.classList.remove('active');
+                } else {
+                    document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+            } else {
+                if(btn.classList.contains('active')) {
+                    btn.classList.remove('active');
+                } else {
+                    let activeCount = document.querySelectorAll(`[data-group="${group}"].active`).length;
+                    if(activeCount < max) btn.classList.add('active');
+                }
+            }
+        }
+
+        function next(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            if(document.getElementById('s' + n)) {
+                document.getElementById('s' + n).classList.add('active');
+            } else {
+                document.getElementById('s' + n).classList.add('active');
+            }
+            currentS = n;
+            
+            if (typeof n === 'number') {
+                document.getElementById('prog-wrap').style.display = 'block';
+                document.getElementById('p-fill').style.width = ((n-1)/(total-1)*100) + '%';
+            } else {
+                document.getElementById('prog-wrap').style.display = 'none';
+            }
+
+            if(n === 22) buildSummary();
+        }
+
+        function validateStep3() {
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            let valid = true;
+
+            if(!name) { document.getElementById('e-name').style.display='block'; valid=false; }
+            else document.getElementById('e-name').style.display='none';
+
+            if(!email || !email.includes('@')) { document.getElementById('e-email').style.display='block'; valid=false; }
+            else document.getElementById('e-email').style.display='none';
+
+            if(valid) next(4);
+        }
+
+        const labelsMap = {
+            'fullName': 'שם מלא', 'email': 'אימייל', 'biz': 'מה העסק עושה',
+            'about': 'על עצמי ועל הגישה', 'exp': 'ניסיון מקצועי', 'story': 'הרקע להקמת העסק',
+            'vals': 'ערכי מותג', 'client': 'קהל היעד', 'feel': 'התחושה הרצויה',
+            'person': 'המותג כפרסונה', 'tov': 'טון הדיבור', 'tovx': 'סגנון נוסף',
+            'w1': 'מילה 1', 'w2': 'מילה 2', 'w3': 'מילה 3', 'goal': 'מטרת המיתוג',
+            'style': 'סגנון עיצובי וצבעים', 'comps': 'מתחרים', 'uniq': 'ייחודיות',
+            'pain': 'המענה ללקוח', 'proud': 'פרויקט בולט', 'fear': 'אתגרים וחששות',
+            'plats': 'פלטפורמות פעילות', 'tline': 'טיימליין', 'more': 'הערות נוספות'
+        };
+
+        function buildSummary() {
+            let h = "";
+            for(let id in labelsMap) {
+                let val = "";
+                let el = document.getElementById(id);
+                if(el) {
+                    val = el.value.trim();
+                } else {
+                    const chips = document.querySelectorAll(`[data-group="${id}"].active`);
+                    if(chips.length > 0) val = Array.from(chips).map(c => c.innerText).join(', ');
+                }
+                if(val) h += `<div class="summary-item"><strong>${labelsMap[id]}</strong>${val.replace(/\n/g, '<br>')}</div>`;
+            }
+            document.getElementById('summary-content').innerHTML = h || '<div style="color:var(--text-muted)">לא הוזנו נתונים</div>';
+        }
+
+        async function sendData() {
+            next('-load');
+            const data = {};
+            
+            // איסוף שדות טקסט
+            document.querySelectorAll('input, textarea').forEach(el => {
+                if(el.value.trim()) {
+                    data[labelsMap[el.id] || el.id] = el.value.trim();
+                }
+            });
+            
+            // איסוף כפתורי בחירה (Chips)
+            const groups = ['exp', 'vals', 'tov', 'tline'];
+            groups.forEach(g => {
+                const chips = document.querySelectorAll(`[data-group="${g}"].active`);
+                if(chips.length > 0) {
+                    data[labelsMap[g] || g] = Array.from(chips).map(c => c.innerText).join(', ');
+                }
+            });
+
+            try {
+                // שליחה ל-Formspree
+                const response = await fetch('https://formspree.io/f/xpqjjzvk', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    setTimeout(() => next('-final'), 800);
+                } else {
+                    throw new Error('Formspree response error');
+                }
+            } catch(e) {
+                // גיבוי למייל ישיר
+                alert("נראה שיש תקלה זמנית בשליחה האוטומטית, פותחת לך את המייל הישיר עם כל הפרטים.");
+                
+                const clientName = document.getElementById('fullName').value || 'לקוח/ה חדש/ה';
+                const subject = 'בריף מותג חדש — ' + clientName;
+                
+                let bodyText = "שלום מירי,\nלהלן נתוני שאלון אפיון המותג שמולאו באתר:\n\n";
+                bodyText += "--------------------------------------------------\n\n";
+                for(let key in data) {
+                    bodyText += `[ ${key} ]\n${data[key]}\n\n`;
+                }
+                bodyText += "--------------------------------------------------\nנשלח כגיבוי דרך המייל.";
+                
+                window.location.href = `mailto:SWIFT84529@GMAIL.COM?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+                next('-final');
+            }
+        }
+    </script>
+</body>
+</html>
